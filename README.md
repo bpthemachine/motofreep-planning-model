@@ -3,8 +3,8 @@
 An end-to-end sales planning model for a fictional company, built on fully synthetic data: capacity, territory carve, leadership cascade, rep quotas, pipeline coverage, and a regression-based attainment forecast used as a gut check on the quotas.
 
 **Try the demos:**
-- [Team quota review](https://bpthemachine.github.io/motofreep-quota-model/): pick a team leader, move quota between reps inside a fixed team total, and watch the guardrails and the attainment forecast update.
-- [Territory carve review](https://bpthemachine.github.io/motofreep-quota-model/carve/): a frontline manager reviews the ops carve for their team, reassigns accounts between existing reps and new hires, watches the territory balance update, then approves the carve for CRM deployment.
+- [Team quota review](https://bpthemachine.github.io/motofreep-planning-model/): pick a team leader, move quota between reps inside a fixed team total, and watch the guardrails and the attainment forecast update.
+- [Territory carve review](https://bpthemachine.github.io/motofreep-planning-model/carve/): a frontline manager reviews the ops carve for their team, reassigns accounts between existing reps and new hires, watches the territory balance update, then approves the carve for CRM deployment.
 
 ## The company
 
