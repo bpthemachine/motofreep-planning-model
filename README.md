@@ -2,7 +2,9 @@
 
 An end-to-end sales planning model for a fictional company, built on fully synthetic data: capacity, territory carve, leadership cascade, rep quotas, pipeline coverage, and a regression-based attainment forecast used as a gut check on the quotas.
 
-**Try the demo:** [Team quota review](https://bpthemachine.github.io/motofreep-quota-model/). Pick a team leader, move quota between reps inside a fixed team total, and watch the guardrails and the attainment forecast update.
+**Try the demos:**
+- [Team quota review](https://bpthemachine.github.io/motofreep-quota-model/): pick a team leader, move quota between reps inside a fixed team total, and watch the guardrails and the attainment forecast update.
+- [Territory carve review](https://bpthemachine.github.io/motofreep-quota-model/carve/): a frontline manager reviews the ops carve for their team, reassigns accounts between existing reps and new hires, watches the territory balance update, then approves the carve for CRM deployment.
 
 ## The company
 
@@ -30,6 +32,18 @@ The FY2027 plan has 48 core territories (AMER, EMEA and APAC; Enterprise and Com
 8. **Attainment forecast.** A regression that predicts each territory's attainment from start-of-year inputs, written into the quota model and rolled up to every leader (below).
 
 Every workbook has a Checks tab. All 12 quota model checks pass.
+
+## Territory carve review
+
+After the balanced carve, each frontline manager reviews it before anything is loaded into the territory planning system. This demo replaces the per-manager spreadsheet that review usually runs on, using Aleix Espargaró's EMEA Enterprise team: 4 existing reps, a March 2027 backfill and an April 2027 growth hire sharing 130 accounts.
+
+- **Team overview:** a balance table with a team-average row, then one row per territory (customers, prospects, total accounts, average propensity, average open pipeline, average trailing-12-month bookings, total consumption run-rate and customers changing owner). Cells more than 15% off the team average are shaded.
+- **Account pool:** every account with its propensity, trailing bookings, TAM, whitespace, open pipeline, consumption run-rate (with year-over-year trend and commit burn), firmographics, FY2026 owner and a proposed FY2027 owner dropdown. Changing an owner updates every table.
+- **Territory tabs:** each rep's book against the team average, and its mix by vertical.
+- **Changes tab:** every move from the ops proposal, with undo, revert and reset.
+- **Manager approved:** locks the sheet and stamps the approval date and time for CRM deployment. In production this is where the approved carve would write to the territory planning system through its API, instead of being re-keyed by hand.
+
+Propensity, employee count, annual revenue and industry are generated for the demo; everything else comes from the carve and usage data.
 
 ## The attainment forecast
 
@@ -77,7 +91,8 @@ Most FY2027 inputs sit outside the training range after the re-carve, so the quo
 | `src/carve_territories.py` | Territory carve and rebalance |
 | `src/build_quota_workbooks.py` | Builds the quota workbook template (the calculations were then built in Excel) |
 | `src/s2_clustered.R` | Final regression with territory-clustered standard errors |
-| `docs/index.html` | The team-leader demo, served by GitHub Pages |
+| `docs/index.html` | The team quota review demo, served by GitHub Pages |
+| `docs/carve/index.html` | The territory carve review demo |
 
 ## Running it
 

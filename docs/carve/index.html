@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territory carve review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f8,#0f141b);--panel:light-dark(#ffffff,#171e28);--ink:light-dark(#15202e,#e6ebf2);--muted:light-dark(#5b6778,#9aa6b6);
+--line:light-dark(#d9dfe7,#2a3442);--accent:light-dark(#1f3a5f,#8fb3e0);--accent-soft:light-dark(#e4ebf4,#1d2a3b);--on-accent:light-dark(#ffffff,#0f141b);
+--hi:light-dark(#fff1d6,#3a2c12);--hi-ink:light-dark(#8a5300,#f0b35a);--lo:light-dark(#e3edf9,#16263a);--lo-ink:light-dark(#1f4f8a,#9cc3f0);
+--chg:light-dark(#fff8e6,#2a2414);--good:light-dark(#1d7a46,#6fd39a);--good-bg:light-dark(#e3f4ea,#12301f);--bad:light-dark(#b42318,#ff8a80);
+--display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:600;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.muted{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600;border-top:0;background:var(--panel)}
+.l{text-align:left}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+header .t{display:grid;gap:6px}
+header h1{font-size:clamp(30px,4.4vw,46px)}
+header p{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.status.dirty{background:var(--hi);color:var(--hi-ink)}
+.status.done{background:var(--good-bg);color:var(--good)}
+.note{flex-basis:100%;text-align:right;font-weight:600;color:var(--good)}
+</style>
+<header>
+  <div class="t">
+    <p class="muted">MotoFreeP · FY2027 territory carve · Team leader review</p>
+    <h1>Aleix Espargaró's team · EMEA Enterprise</h1>
+    <p class="muted" id="sub">130 accounts across 6 territories. Starting point: the ops balanced carve.</p>
+  </div>
+  <div class="acts">
+    <span class="status" id="status">Ops proposal, no changes</span>
+    <button class="btn" type="button" id="undo">Undo</button>
+    <button class="btn" type="button" id="reset">Reset to proposal</button>
+    <button class="btn primary" type="button" id="approve">Manager approved</button>
+    <button class="btn" type="button" id="reopen" hidden>Reopen for edits</button>
+    <span class="note" id="note" hidden></span>
+  </div>
+</header>
+
+<style>
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;border-bottom:1px solid var(--line)}
+nav.tabs a{flex:none;text-decoration:none;color:var(--muted);padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px;border:1px solid transparent;border-bottom:0}
+nav.tabs a[aria-current=page]{color:var(--ink);background:var(--panel);border-color:var(--line);margin-bottom:-1px}
+nav.tabs .n{font-size:12px;background:var(--hi);color:var(--hi-ink);border-radius:999px;padding:1px 7px}
+</style>
+<nav class="tabs" id="tabs" aria-label="Views"></nav>
+
+<p class="muted" style="margin:0;font-size:14px">Synthetic data. Propensity score, employee count, annual revenue and industry are generated for this demo; the rest comes from the MotoFreeP carve.</p>
+
+<style>
+.sum th:first-child,.sum td:first-child{text-align:left}
+.sum tr.avg td{font-weight:700;background:var(--accent-soft)}
+.sum td.hi{background:var(--hi);color:var(--hi-ink)}
+.sum td.lo{background:var(--lo);color:var(--lo-ink)}
+.sum a{text-decoration:none}.sum a:hover b{text-decoration:underline}
+.who{display:grid;line-height:1.25}.who small{color:var(--muted);font-size:13px}
+.cap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:baseline;padding:14px 16px 6px}
+.cap h2{font-size:22px}
+.cap p{margin:0;font-size:14px}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+</style>
+<section class="card" id="sumCard">
+  <div class="cap"><h2>Territory balance</h2>
+    <p class="muted"><span class="key" style="background:var(--hi)"></span>more than 15% above the team average <span class="key" style="background:var(--lo);margin-left:10px"></span>more than 15% below</p></div>
+  <div class="scroll"><table class="sum" id="sum"></table></div>
+</section>
+
+<style>
+.deep{display:grid;gap:14px}
+.deephead{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between;padding:16px}
+.deephead h2{font-size:clamp(26px,3.4vw,36px)}
+.deephead p{margin:4px 0 0}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.cmp div.m{padding:14px 16px;display:grid;gap:6px}
+.cmp .v{font-family:var(--display);font-size:30px;font-weight:600;line-height:1}
+.cmp .bar{position:relative;height:8px;border-radius:4px;background:var(--accent-soft)}
+.cmp .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}
+.cmp .bar b{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink)}
+.cmp small{font-size:13px;color:var(--muted)}
+.mix{padding:14px 16px;display:grid;gap:8px}
+.mix .r{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px}
+.mix .r span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.mix .track{height:12px;background:var(--accent-soft);border-radius:3px}.mix .track i{display:block;height:100%;background:var(--accent);border-radius:3px}
+</style>
+<section class="deep" id="deep" hidden></section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px 8px}
+.tools input[type=search],.tools select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px;font-size:16px}
+.tools input[type=search]{flex:1 1 220px}
+.tools label{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px}
+.acc th,.acc td,.acc td *,.sum th,.sum td,.sum td *{min-width:auto}
+.acc th{cursor:pointer;user-select:none}
+.acc th[aria-sort=ascending]::after{content:" ↑"}.acc th[aria-sort=descending]::after{content:" ↓"}
+.acc tr.chg td{background:var(--chg)}
+.nm{display:flex;align-items:center;gap:10px;text-align:left}
+.logo{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font:700 13px/1 var(--display);color:#fff}
+.nm div{display:grid;line-height:1.2;flex:none}.nm small{color:var(--muted);font-size:13px}
+.pr{display:inline-flex;align-items:center;gap:8px}
+.pr i{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--accent-soft);position:relative;overflow:hidden}
+.pr i b{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.acc select{min-width:200px;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 6px;font-size:15px;max-width:230px}
+.acc tr.chg select{border-color:var(--hi-ink)}
+.foot{padding:10px 16px 14px;font-size:14px}
+</style>
+<section class="card" id="accCard">
+  <div class="cap"><h2 id="accTitle">Account pool</h2><p class="muted" id="accCount"></p></div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search accounts" aria-label="Search accounts">
+    <select id="fOwner" aria-label="Filter by proposed owner"></select>
+    <select id="fStatus" aria-label="Filter by status"><option value="">Customers and prospects</option><option value="C">Customers</option><option value="P">Prospects</option></select>
+    <label><input type="checkbox" id="fChg"> Only changed</label>
+  </div>
+  <div class="scroll"><table class="acc" id="acc"></table></div>
+  <p class="foot muted">Amber rows differ from the ops proposal. TTM = trailing 12 months (FY2026 bookings); FTM = future 12 months (open pipeline expected to close in FY2027); TAM = current ARR plus whitespace. Consumption run-rate = Telemetry Cloud credits used in the last 3 months × 4, with the year-over-year change against the same 3 months last year (usage is seasonal) and credits used as a share of credits committed over 12 months. The territory table shows each book's total.</p>
+</section>
+
+<style>
+.chgs{display:grid;gap:10px;padding:0 16px 16px}
+.chgs .row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.chgs .row b{font-weight:600}
+.empty{padding:0 16px 18px;margin:0}
+</style>
+<section class="card" id="chgCard" hidden>
+  <div class="cap"><h2>Changes from the ops proposal</h2><p class="muted" id="chgSum"></p></div>
+  <div class="chgs" id="chgList"></div>
+</section>
+
+</div>
+<script>
+{
+const D = {"t":[{"id":"EMEA-ENT-01","rep":"Marc Marquez","kind":"AE","start":"May 2026","ramp":0.75},{"id":"EMEA-ENT-02","rep":"Marco Bezzecchi","kind":"AE","start":"Apr 2025","ramp":1},{"id":"EMEA-ENT-03","rep":"Alex Marquez","kind":"AE","start":"Jun 2022","ramp":1},{"id":"EMEA-ENT-04","rep":"Alex Rins","kind":"AE","start":"Aug 2021","ramp":1},{"id":"EMEA-ENT-05","rep":"New hire \u00b7 Mar 2027","kind":"Backfill","start":"Mar 2027","ramp":0.1042,"note":"Backfills Joan Mir, leaving 31 Dec 2026"},{"id":"EMEA-ENT-06","rep":"New hire \u00b7 Apr 2027","kind":"Growth hire","start":"Apr 2027","ramp":0.0625,"note":"New territory"}],"o26":{"EMEA-ENT-01":"Marc Marquez","EMEA-ENT-02":"Marco Bezzecchi","EMEA-ENT-03":"Alex Marquez","EMEA-ENT-04":"Alex Rins","EMEA-ENT-05":"Joan Mir"},"a":[{"id":"A00753","n":"Slipstream Moto School Munich","st":"C","ty":"Riding School","ind":"Education","pr":51,"ttm":0,"tam":209360,"ws":107760,"pipe":70300,"emp":145,"rev":11170000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00754","n":"Apex Moto School Portimao","st":"P","ty":"Riding School","ind":"Education","pr":74,"ttm":0,"tam":198060,"ws":198060,"pipe":193200,"emp":150,"rev":9860000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00755","n":"Gridline Riding Academy Portimao","st":"P","ty":"Riding Academy","ind":"Education","pr":52,"ttm":23700,"tam":647460,"ws":647460,"pipe":0,"emp":415,"rev":41930000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00756","n":"Apex Moto School Brno","st":"P","ty":"Riding School","ind":"Education","pr":79,"ttm":0,"tam":233000,"ws":233000,"pipe":157800,"emp":150,"rev":7980000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00757","n":"Rev Limit Moto School Mugello","st":"C","ty":"Riding School","ind":"Education","pr":70,"ttm":0,"tam":114060,"ws":62460,"pipe":101100,"emp":70,"rev":4330000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00758","n":"Kneedown Motorcycles Portimao","st":"C","ty":"Dealership","ind":"Automotive retail","pr":66,"ttm":45600,"tam":87900,"ws":28400,"pipe":90300,"emp":65,"rev":20870000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00759","n":"Throttle Riding Academy Barcelona","st":"P","ty":"Riding Academy","ind":"Education","pr":89,"ttm":0,"tam":138320,"ws":138320,"pipe":264100,"emp":190,"rev":15010000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00760","n":"Tank Slap Sim Center Portimao","st":"P","ty":"Sim Center","ind":"Leisure & entertainment","pr":18,"ttm":0,"tam":116000,"ws":116000,"pipe":0,"emp":220,"rev":18320000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00761","n":"Paddock Riding Academy Dubai","st":"C","ty":"Riding Academy","ind":"Education","pr":54,"ttm":0,"tam":256340,"ws":200140,"pipe":42300,"emp":185,"rev":21540000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00762","n":"Quickshift Motorcycles Silverstone","st":"C","ty":"Dealership","ind":"Automotive retail","pr":77,"ttm":121600,"tam":15700,"ws":4800,"pipe":102400,"emp":20,"rev":6900000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00763","n":"Tank Slap Moto School Munich","st":"C","ty":"Riding School","ind":"Education","pr":44,"ttm":0,"tam":106020,"ws":63520,"pipe":0,"emp":80,"rev":4620000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00764","n":"Countersteer Riding Academy Barcelona","st":"C","ty":"Riding Academy","ind":"Education","pr":82,"ttm":37300,"tam":379340,"ws":219540,"pipe":81300,"emp":285,"rev":26370000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-06","rr":76109,"gr":12,"ut":91},{"id":"A00765","n":"Braking Point Motorcycles Brno","st":"C","ty":"Dealership","ind":"Automotive retail","pr":69,"ttm":0,"tam":99100,"ws":55600,"pipe":132200,"emp":125,"rev":31390000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00766","n":"Gridline Moto School Portimao","st":"C","ty":"Riding School","ind":"Education","pr":66,"ttm":34900,"tam":182400,"ws":48000,"pipe":38200,"emp":160,"rev":10180000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":26426,"gr":-7,"ut":98},{"id":"A00767","n":"Braking Point Riding Academy Mugello","st":"P","ty":"Riding Academy","ind":"Education","pr":39,"ttm":0,"tam":150640,"ws":150640,"pipe":44300,"emp":145,"rev":13090000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00768","n":"Torque Racing Silverstone","st":"P","ty":"Race Team","ind":"Motorsport","pr":40,"ttm":37800,"tam":261200,"ws":261200,"pipe":49300,"emp":230,"rev":67300000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00769","n":"Countersteer Motorcycles Silverstone","st":"C","ty":"Dealership","ind":"Automotive retail","pr":89,"ttm":0,"tam":113220,"ws":41520,"pipe":116500,"emp":75,"rev":20620000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-06","rr":31460,"gr":-1,"ut":104},{"id":"A00770","n":"Torque Riding Academy Brno","st":"C","ty":"Riding Academy","ind":"Education","pr":58,"ttm":0,"tam":376680,"ws":217980,"pipe":36000,"emp":370,"rev":27030000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":24979,"gr":-11,"ut":91},{"id":"A00771","n":"Throttle Riding Academy Munich","st":"P","ty":"Riding Academy","ind":"Education","pr":69,"ttm":0,"tam":368860,"ws":368860,"pipe":24700,"emp":525,"rev":40820000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00772","n":"Kneedown Racing Barcelona","st":"P","ty":"Race Team","ind":"Motorsport","pr":34,"ttm":0,"tam":69600,"ws":69600,"pipe":0,"emp":140,"rev":40530000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00773","n":"Apex Sim Center Assen","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":52,"ttm":0,"tam":88800,"ws":55600,"pipe":45700,"emp":155,"rev":10010000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00774","n":"Paddock Riding Academy Brno","st":"C","ty":"Riding Academy","ind":"Education","pr":33,"ttm":0,"tam":228280,"ws":97080,"pipe":0,"emp":190,"rev":15270000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":34566,"gr":25,"ut":80},{"id":"A00775","n":"Wheelie Sim Center Assen","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":93,"ttm":0,"tam":865620,"ws":71520,"pipe":325200,"emp":680,"rev":49390000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-02","rr":48502,"gr":4,"ut":72},{"id":"A00776","n":"Slipstream Motorcycles Dubai","st":"C","ty":"Dealership","ind":"Automotive retail","pr":22,"ttm":33500,"tam":48600,"ws":30800,"pipe":0,"emp":90,"rev":26410000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00777","n":"Torque Motorcycles Silverstone","st":"C","ty":"Dealership","ind":"Automotive retail","pr":33,"ttm":84800,"tam":225800,"ws":104000,"pipe":0,"emp":125,"rev":42880000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00778","n":"Throttle Motorcycles Brno","st":"C","ty":"Dealership","ind":"Automotive retail","pr":25,"ttm":0,"tam":171500,"ws":34800,"pipe":0,"emp":95,"rev":25170000.0,"o26":"EMEA-ENT-01","p27":"EMEA-ENT-01","rr":30080,"gr":7,"ut":99},{"id":"A00779","n":"Lean Angle Motorcycles Mugello","st":"C","ty":"Dealership","ind":"Automotive retail","pr":39,"ttm":40300,"tam":228520,"ws":36720,"pipe":0,"emp":170,"rev":51080000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":22457,"gr":-5,"ut":81},{"id":"A00780","n":"Trail Brake Moto Works Munich","st":"P","ty":"Manufacturer","ind":"Manufacturing","pr":61,"ttm":66900,"tam":782000,"ws":782000,"pipe":39300,"emp":875,"rev":409210000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00781","n":"Checkered Motorcycles Silverstone","st":"C","ty":"Dealership","ind":"Automotive retail","pr":70,"ttm":54300,"tam":112600,"ws":28800,"pipe":68800,"emp":90,"rev":31950000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00782","n":"Gridline Moto School Brno","st":"P","ty":"Riding School","ind":"Education","pr":27,"ttm":0,"tam":94640,"ws":94640,"pipe":0,"emp":55,"rev":3100000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00783","n":"Rev Limit Moto School Dubai","st":"P","ty":"Riding School","ind":"Education","pr":17,"ttm":0,"tam":35760,"ws":35760,"pipe":0,"emp":55,"rev":4640000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00784","n":"Countersteer Riding Academy Portimao","st":"C","ty":"Riding Academy","ind":"Education","pr":72,"ttm":0,"tam":593800,"ws":199800,"pipe":49900,"emp":280,"rev":20230000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":43118,"gr":4,"ut":53},{"id":"A00785","n":"Braking Point Motorcycles Silverstone","st":"C","ty":"Dealership","ind":"Automotive retail","pr":84,"ttm":0,"tam":33300,"ws":22800,"pipe":143200,"emp":55,"rev":14770000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00786","n":"Countersteer Racing Portimao","st":"P","ty":"Race Team","ind":"Motorsport","pr":35,"ttm":0,"tam":73200,"ws":73200,"pipe":0,"emp":170,"rev":52480000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00787","n":"Kneedown Motorcycles Mugello","st":"P","ty":"Dealership","ind":"Automotive retail","pr":65,"ttm":0,"tam":14400,"ws":14400,"pipe":63300,"emp":40,"rev":15310000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00788","n":"Gridline Motorcycles Assen","st":"C","ty":"Dealership","ind":"Automotive retail","pr":56,"ttm":0,"tam":73560,"ws":21360,"pipe":0,"emp":100,"rev":35650000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":6172,"gr":-4,"ut":66},{"id":"A00789","n":"Quickshift Riding Academy Dubai","st":"C","ty":"Riding Academy","ind":"Education","pr":84,"ttm":41600,"tam":193880,"ws":91780,"pipe":160100,"emp":190,"rev":13950000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00790","n":"Torque Riding Academy Portimao","st":"P","ty":"Riding Academy","ind":"Education","pr":69,"ttm":27300,"tam":216300,"ws":216300,"pipe":37500,"emp":185,"rev":15600000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00791","n":"Quickshift Riding Academy Mugello","st":"C","ty":"Riding Academy","ind":"Education","pr":60,"ttm":0,"tam":473680,"ws":309080,"pipe":0,"emp":410,"rev":41890000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00792","n":"Wheelie Racing Dubai","st":"C","ty":"Race Team","ind":"Motorsport","pr":80,"ttm":0,"tam":99180,"ws":38880,"pipe":157800,"emp":115,"rev":26780000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-06","rr":8658,"gr":0,"ut":75},{"id":"A00793","n":"Braking Point Riding Academy Le Mans","st":"C","ty":"Riding Academy","ind":"Education","pr":66,"ttm":0,"tam":137060,"ws":89860,"pipe":37800,"emp":120,"rev":9720000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00794","n":"Wheelie Moto School Mugello","st":"P","ty":"Riding School","ind":"Education","pr":31,"ttm":0,"tam":153400,"ws":153400,"pipe":0,"emp":85,"rev":6870000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00795","n":"Slipstream Motorcycles Dubai 7","st":"P","ty":"Dealership","ind":"Automotive retail","pr":24,"ttm":121800,"tam":65200,"ws":65200,"pipe":30200,"emp":120,"rev":35380000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00796","n":"Gridline Moto School Portimao 6","st":"C","ty":"Riding School","ind":"Education","pr":27,"ttm":56200,"tam":132220,"ws":73720,"pipe":0,"emp":105,"rev":7390000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00797","n":"Redline Moto School Portimao","st":"C","ty":"Riding School","ind":"Education","pr":83,"ttm":0,"tam":82320,"ws":55120,"pipe":98200,"emp":75,"rev":6390000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00798","n":"Torque Sim Center Silverstone","st":"P","ty":"Sim Center","ind":"Leisure & entertainment","pr":64,"ttm":45000,"tam":497600,"ws":497600,"pipe":58200,"emp":750,"rev":63250000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00799","n":"Quickshift Motorcycles Le Mans","st":"C","ty":"Dealership","ind":"Automotive retail","pr":59,"ttm":0,"tam":96600,"ws":42000,"pipe":78800,"emp":85,"rev":23760000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00800","n":"Torque Sim Center Silverstone 8","st":"P","ty":"Sim Center","ind":"Leisure & entertainment","pr":31,"ttm":0,"tam":135600,"ws":135600,"pipe":0,"emp":255,"rev":16890000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00801","n":"Slipstream Riding Academy Dubai","st":"P","ty":"Riding Academy","ind":"Education","pr":69,"ttm":13400,"tam":359560,"ws":359560,"pipe":103500,"emp":340,"rev":40310000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00802","n":"Chicane Moto Works Brno","st":"C","ty":"Manufacturer","ind":"Manufacturing","pr":66,"ttm":0,"tam":348100,"ws":120400,"pipe":52100,"emp":290,"rev":125150000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00803","n":"Chicane Sim Center Silverstone","st":"P","ty":"Sim Center","ind":"Leisure & entertainment","pr":73,"ttm":0,"tam":214800,"ws":214800,"pipe":70500,"emp":160,"rev":15590000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00804","n":"Apex Riding Academy Valencia","st":"C","ty":"Riding Academy","ind":"Education","pr":71,"ttm":0,"tam":241210,"ws":152010,"pipe":117900,"emp":190,"rev":17110000.0,"o26":"EMEA-ENT-02","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00805","n":"Trail Brake Moto School Brno","st":"C","ty":"Riding School","ind":"Education","pr":77,"ttm":96500,"tam":104300,"ws":57300,"pipe":46500,"emp":70,"rev":4530000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":10216,"gr":6,"ut":82},{"id":"A00806","n":"Wheelie Riding Academy Valencia","st":"P","ty":"Riding Academy","ind":"Education","pr":43,"ttm":0,"tam":128680,"ws":128680,"pipe":29900,"emp":125,"rev":10220000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00807","n":"Holeshot Moto School Valencia","st":"C","ty":"Riding School","ind":"Education","pr":71,"ttm":0,"tam":202400,"ws":82500,"pipe":52400,"emp":100,"rev":7620000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":13727,"gr":0,"ut":69},{"id":"A00808","n":"Lean Angle Motorcycles Silverstone","st":"C","ty":"Dealership","ind":"Automotive retail","pr":81,"ttm":8600,"tam":28600,"ws":17200,"pipe":92500,"emp":35,"rev":9960000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00809","n":"Paddock Moto School Le Mans","st":"P","ty":"Riding School","ind":"Education","pr":39,"ttm":0,"tam":73180,"ws":73180,"pipe":26300,"emp":90,"rev":5790000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00810","n":"Throttle Motorcycles Assen","st":"C","ty":"Dealership","ind":"Automotive retail","pr":88,"ttm":0,"tam":36400,"ws":24400,"pipe":222600,"emp":75,"rev":18990000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00811","n":"Highside Motorcycles Mugello","st":"P","ty":"Dealership","ind":"Automotive retail","pr":15,"ttm":0,"tam":17600,"ws":17600,"pipe":0,"emp":35,"rev":13170000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00812","n":"Wheelie Riding Academy Brno","st":"C","ty":"Riding Academy","ind":"Education","pr":95,"ttm":0,"tam":489740,"ws":290640,"pipe":197100,"emp":400,"rev":31630000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":57283,"gr":0,"ut":85},{"id":"A00813","n":"Throttle Moto School Valencia","st":"C","ty":"Riding School","ind":"Education","pr":30,"ttm":0,"tam":177960,"ws":73960,"pipe":0,"emp":155,"rev":10560000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00814","n":"Wheelie Moto Works Munich","st":"C","ty":"Manufacturer","ind":"Manufacturing","pr":78,"ttm":0,"tam":769740,"ws":276240,"pipe":106200,"emp":935,"rev":385380000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":112889,"gr":-2,"ut":68},{"id":"A00815","n":"Countersteer Motorcycles Mugello","st":"C","ty":"Dealership","ind":"Automotive retail","pr":23,"ttm":113200,"tam":120500,"ws":78000,"pipe":0,"emp":75,"rev":20360000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00816","n":"Paddock Motorcycles Assen","st":"C","ty":"Dealership","ind":"Automotive retail","pr":79,"ttm":0,"tam":83660,"ws":27360,"pipe":145800,"emp":95,"rev":23280000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-01","rr":14944,"gr":-13,"ut":111},{"id":"A00817","n":"Checkered Riding Academy Mugello","st":"C","ty":"Riding Academy","ind":"Education","pr":78,"ttm":95400,"tam":154620,"ws":95520,"pipe":125400,"emp":120,"rev":9700000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":13462,"gr":-4,"ut":100},{"id":"A00818","n":"Tank Slap Motorcycles Valencia","st":"C","ty":"Dealership","ind":"Automotive retail","pr":78,"ttm":30600,"tam":78000,"ws":35600,"pipe":65200,"emp":120,"rev":36810000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00819","n":"Rev Limit Moto Works Le Mans","st":"P","ty":"Manufacturer","ind":"Manufacturing","pr":80,"ttm":0,"tam":391600,"ws":391600,"pipe":166400,"emp":570,"rev":276570000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00820","n":"Slipstream Riding Academy Brno","st":"C","ty":"Riding Academy","ind":"Education","pr":55,"ttm":0,"tam":448960,"ws":296360,"pipe":41400,"emp":405,"rev":41230000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00821","n":"Kneedown Sim Center Mugello","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":45,"ttm":0,"tam":500400,"ws":326400,"pipe":0,"emp":210,"rev":14400000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00822","n":"Wheelie Motorcycles Brno","st":"P","ty":"Dealership","ind":"Automotive retail","pr":64,"ttm":25400,"tam":27200,"ws":27200,"pipe":100500,"emp":60,"rev":19400000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00823","n":"Kneedown Sim Center Munich","st":"P","ty":"Sim Center","ind":"Leisure & entertainment","pr":30,"ttm":0,"tam":182000,"ws":182000,"pipe":0,"emp":220,"rev":16190000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00824","n":"Wheelie Moto School Barcelona","st":"C","ty":"Riding School","ind":"Education","pr":53,"ttm":0,"tam":70920,"ws":47620,"pipe":68800,"emp":60,"rev":4330000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00825","n":"Countersteer Racing Le Mans","st":"C","ty":"Race Team","ind":"Motorsport","pr":52,"ttm":0,"tam":155600,"ws":113200,"pipe":14500,"emp":175,"rev":35920000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00826","n":"Kneedown Sim Center Munich 8","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":94,"ttm":58400,"tam":275160,"ws":96960,"pipe":236400,"emp":340,"rev":33690000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":36446,"gr":2,"ut":65},{"id":"A00827","n":"Paddock Motorcycles Assen 5","st":"C","ty":"Dealership","ind":"Automotive retail","pr":79,"ttm":78600,"tam":56400,"ws":25200,"pipe":162000,"emp":85,"rev":25430000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00828","n":"Paddock Riding Academy Mugello","st":"P","ty":"Riding Academy","ind":"Education","pr":38,"ttm":0,"tam":343320,"ws":343320,"pipe":0,"emp":410,"rev":41440000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":0,"gr":null,"ut":null},{"id":"A00829","n":"Highside Riding Academy Valencia","st":"C","ty":"Riding Academy","ind":"Education","pr":34,"ttm":0,"tam":346880,"ws":190980,"pipe":0,"emp":185,"rev":17690000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":24598,"gr":-5,"ut":66},{"id":"A00830","n":"Tank Slap Moto School Barcelona","st":"C","ty":"Riding School","ind":"Education","pr":88,"ttm":0,"tam":49980,"ws":35580,"pipe":175000,"emp":50,"rev":3010000.0,"o26":"EMEA-ENT-03","p27":"EMEA-ENT-03","rr":2616,"gr":-1,"ut":56},{"id":"A00831","n":"Hairpin Sim Center Assen","st":"P","ty":"Sim Center","ind":"Leisure & entertainment","pr":82,"ttm":0,"tam":164400,"ws":164400,"pipe":206800,"emp":235,"rev":20260000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00832","n":"Paddock Sim Center Barcelona","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":71,"ttm":0,"tam":277720,"ws":72720,"pipe":101300,"emp":210,"rev":15930000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":24053,"gr":17,"ut":50},{"id":"A00833","n":"Highside Moto Works Barcelona","st":"C","ty":"Manufacturer","ind":"Manufacturing","pr":77,"ttm":0,"tam":494760,"ws":90960,"pipe":148000,"emp":370,"rev":182360000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":61946,"gr":-6,"ut":84},{"id":"A00834","n":"Throttle Riding Academy Le Mans","st":"C","ty":"Riding Academy","ind":"Education","pr":58,"ttm":0,"tam":187180,"ws":79280,"pipe":27800,"emp":130,"rev":12630000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00835","n":"Torque Sim Center Munich","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":46,"ttm":0,"tam":318000,"ws":74000,"pipe":52700,"emp":285,"rev":21030000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00836","n":"Pitlane Riding Academy Assen","st":"C","ty":"Riding Academy","ind":"Education","pr":92,"ttm":121100,"tam":1096720,"ws":689820,"pipe":113900,"emp":535,"rev":50650000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00837","n":"Hairpin Riding Academy Barcelona","st":"C","ty":"Riding Academy","ind":"Education","pr":70,"ttm":0,"tam":1127760,"ws":434760,"pipe":39700,"emp":760,"rev":60380000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":202842,"gr":8,"ut":95},{"id":"A00838","n":"Lean Angle Moto School Munich","st":"P","ty":"Riding School","ind":"Education","pr":72,"ttm":0,"tam":68920,"ws":68920,"pipe":86200,"emp":90,"rev":6550000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00839","n":"Kneedown Motorcycles Brno","st":"C","ty":"Dealership","ind":"Automotive retail","pr":79,"ttm":0,"tam":57500,"ws":37600,"pipe":168400,"emp":65,"rev":22500000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00840","n":"Highside Motorcycles Mugello 3","st":"C","ty":"Dealership","ind":"Automotive retail","pr":74,"ttm":42100,"tam":56600,"ws":34000,"pipe":126200,"emp":45,"rev":12610000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00841","n":"Hairpin Sim Center Dubai","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":93,"ttm":0,"tam":968100,"ws":262800,"pipe":152900,"emp":875,"rev":57700000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":148878,"gr":-7,"ut":93},{"id":"A00842","n":"Holeshot Moto School Portimao","st":"P","ty":"Riding School","ind":"Education","pr":60,"ttm":0,"tam":60740,"ws":60740,"pipe":78200,"emp":60,"rev":5060000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00843","n":"Tank Slap Motorcycles Brno","st":"C","ty":"Dealership","ind":"Automotive retail","pr":48,"ttm":46200,"tam":40880,"ws":16080,"pipe":0,"emp":55,"rev":21850000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":11047,"gr":13,"ut":94},{"id":"A00844","n":"Gridline Moto School Barcelona","st":"C","ty":"Riding School","ind":"Education","pr":29,"ttm":0,"tam":206680,"ws":100680,"pipe":0,"emp":130,"rev":10180000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":25764,"gr":-3,"ut":64},{"id":"A00845","n":"Holeshot Moto School Munich","st":"C","ty":"Riding School","ind":"Education","pr":39,"ttm":0,"tam":127040,"ws":98440,"pipe":0,"emp":100,"rev":8250000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00846","n":"Torque Riding Academy Silverstone","st":"C","ty":"Riding Academy","ind":"Education","pr":61,"ttm":0,"tam":246500,"ws":114100,"pipe":0,"emp":195,"rev":21090000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00847","n":"Gridline Motorcycles Silverstone","st":"P","ty":"Dealership","ind":"Automotive retail","pr":63,"ttm":0,"tam":70000,"ws":70000,"pipe":212600,"emp":90,"rev":23850000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00848","n":"Highside Moto School Mugello","st":"C","ty":"Riding School","ind":"Education","pr":64,"ttm":110500,"tam":85660,"ws":62160,"pipe":67400,"emp":65,"rev":5630000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00849","n":"Apex Moto School Barcelona","st":"C","ty":"Riding School","ind":"Education","pr":74,"ttm":0,"tam":237460,"ws":145660,"pipe":43100,"emp":150,"rev":9190000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00850","n":"Gridline Riding Academy Assen","st":"C","ty":"Riding Academy","ind":"Education","pr":89,"ttm":0,"tam":409270,"ws":109170,"pipe":74400,"emp":305,"rev":35280000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":72531,"gr":17,"ut":126},{"id":"A00851","n":"Apex Racing Portimao","st":"P","ty":"Race Team","ind":"Motorsport","pr":58,"ttm":108800,"tam":82000,"ws":82000,"pipe":51900,"emp":200,"rev":62090000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00852","n":"Gridline Riding Academy Barcelona","st":"P","ty":"Riding Academy","ind":"Education","pr":71,"ttm":43600,"tam":164220,"ws":164220,"pipe":109100,"emp":230,"rev":26820000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00853","n":"Trail Brake Moto School Silverstone","st":"C","ty":"Riding School","ind":"Education","pr":41,"ttm":75200,"tam":199400,"ws":110800,"pipe":0,"emp":130,"rev":10670000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00854","n":"Countersteer Riding Academy Munich","st":"C","ty":"Riding Academy","ind":"Education","pr":80,"ttm":0,"tam":998340,"ws":497640,"pipe":87800,"emp":685,"rev":63600000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-01","rr":142906,"gr":-11,"ut":102},{"id":"A00855","n":"Countersteer Moto School Assen","st":"C","ty":"Riding School","ind":"Education","pr":76,"ttm":0,"tam":163900,"ws":105200,"pipe":40900,"emp":155,"rev":9810000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00856","n":"Checkered Riding Academy Portimao","st":"P","ty":"Riding Academy","ind":"Education","pr":17,"ttm":0,"tam":143440,"ws":143440,"pipe":0,"emp":130,"rev":14530000.0,"o26":"EMEA-ENT-04","p27":"EMEA-ENT-04","rr":0,"gr":null,"ut":null},{"id":"A00857","n":"Rev Limit Riding Academy Brno","st":"C","ty":"Riding Academy","ind":"Education","pr":24,"ttm":105200,"tam":275820,"ws":136820,"pipe":0,"emp":215,"rev":16100000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00858","n":"Kneedown Moto School Valencia","st":"C","ty":"Riding School","ind":"Education","pr":58,"ttm":83700,"tam":92470,"ws":64370,"pipe":0,"emp":85,"rev":5470000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00859","n":"Gridline Racing Mugello","st":"C","ty":"Race Team","ind":"Motorsport","pr":49,"ttm":0,"tam":181900,"ws":58400,"pipe":34900,"emp":165,"rev":51490000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00860","n":"Holeshot Sim Center Silverstone","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":66,"ttm":0,"tam":360800,"ws":202400,"pipe":39900,"emp":505,"rev":53130000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00861","n":"Quickshift Moto School Le Mans","st":"C","ty":"Riding School","ind":"Education","pr":42,"ttm":0,"tam":192360,"ws":109460,"pipe":0,"emp":120,"rev":8570000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00862","n":"Highside Racing Munich","st":"C","ty":"Race Team","ind":"Motorsport","pr":79,"ttm":202700,"tam":186800,"ws":143200,"pipe":69500,"emp":85,"rev":20900000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00863","n":"Gridline Racing Assen","st":"C","ty":"Race Team","ind":"Motorsport","pr":24,"ttm":0,"tam":254300,"ws":105200,"pipe":0,"emp":150,"rev":33580000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00864","n":"Kneedown Moto School Dubai","st":"P","ty":"Riding School","ind":"Education","pr":17,"ttm":51200,"tam":105800,"ws":105800,"pipe":0,"emp":125,"rev":8140000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-02","rr":0,"gr":null,"ut":null},{"id":"A00865","n":"Tank Slap Motorcycles Munich","st":"C","ty":"Dealership","ind":"Automotive retail","pr":82,"ttm":0,"tam":47440,"ws":9840,"pipe":88500,"emp":40,"rev":14070000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":4430,"gr":-5,"ut":66},{"id":"A00866","n":"Countersteer Motorcycles Le Mans","st":"C","ty":"Dealership","ind":"Automotive retail","pr":40,"ttm":0,"tam":31000,"ws":7200,"pipe":0,"emp":50,"rev":17080000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":4442,"gr":-3,"ut":95},{"id":"A00867","n":"Tank Slap Riding Academy Silverstone","st":"C","ty":"Riding Academy","ind":"Education","pr":83,"ttm":0,"tam":559040,"ws":349640,"pipe":184800,"emp":415,"rev":33690000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00868","n":"Holeshot Riding Academy Assen","st":"C","ty":"Riding Academy","ind":"Education","pr":88,"ttm":22700,"tam":939900,"ws":371400,"pipe":34400,"emp":390,"rev":43260000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":132777,"gr":-2,"ut":58},{"id":"A00869","n":"Tank Slap Riding Academy Silverstone 3","st":"P","ty":"Riding Academy","ind":"Education","pr":88,"ttm":16900,"tam":255200,"ws":255200,"pipe":188200,"emp":170,"rev":15240000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00870","n":"Rev Limit Motorcycles Le Mans","st":"P","ty":"Dealership","ind":"Automotive retail","pr":17,"ttm":0,"tam":58000,"ws":58000,"pipe":0,"emp":95,"rev":34190000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00871","n":"Rev Limit Moto School Dubai 6","st":"C","ty":"Riding School","ind":"Education","pr":41,"ttm":0,"tam":159880,"ws":79380,"pipe":0,"emp":115,"rev":6320000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00872","n":"Countersteer Riding Academy Dubai","st":"C","ty":"Riding Academy","ind":"Education","pr":43,"ttm":19700,"tam":164560,"ws":123760,"pipe":0,"emp":215,"rev":21280000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00873","n":"Apex Moto School Assen","st":"C","ty":"Riding School","ind":"Education","pr":23,"ttm":39900,"tam":91820,"ws":59120,"pipe":0,"emp":110,"rev":8280000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00874","n":"Chicane Sim Center Brno","st":"P","ty":"Sim Center","ind":"Leisure & entertainment","pr":48,"ttm":0,"tam":92000,"ws":92000,"pipe":90100,"emp":145,"rev":14060000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00875","n":"Countersteer Moto School Le Mans","st":"C","ty":"Riding School","ind":"Education","pr":88,"ttm":0,"tam":402220,"ws":106620,"pipe":133500,"emp":285,"rev":17140000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":37661,"gr":-5,"ut":106},{"id":"A00876","n":"Lean Angle Motorcycles Assen","st":"P","ty":"Dealership","ind":"Automotive retail","pr":58,"ttm":0,"tam":8400,"ws":8400,"pipe":95400,"emp":40,"rev":13380000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00877","n":"Throttle Riding Academy Silverstone","st":"P","ty":"Riding Academy","ind":"Education","pr":28,"ttm":0,"tam":424140,"ws":424140,"pipe":0,"emp":420,"rev":44780000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-06","rr":0,"gr":null,"ut":null},{"id":"A00878","n":"Hairpin Motorcycles Barcelona","st":"P","ty":"Dealership","ind":"Automotive retail","pr":33,"ttm":78900,"tam":49600,"ws":49600,"pipe":52100,"emp":85,"rev":22230000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-01","rr":0,"gr":null,"ut":null},{"id":"A00879","n":"Trail Brake Riding Academy Brno","st":"C","ty":"Riding Academy","ind":"Education","pr":78,"ttm":42800,"tam":1415220,"ws":570320,"pipe":62100,"emp":760,"rev":56130000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":0,"gr":null,"ut":null},{"id":"A00880","n":"Braking Point Sim Center Le Mans","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":30,"ttm":0,"tam":387000,"ws":74400,"pipe":0,"emp":210,"rev":17150000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":63074,"gr":5,"ut":85},{"id":"A00881","n":"Pitlane Motorcycles Valencia","st":"C","ty":"Dealership","ind":"Automotive retail","pr":33,"ttm":19600,"tam":24680,"ws":12480,"pipe":0,"emp":60,"rev":22940000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-03","rr":2029,"gr":12,"ut":66},{"id":"A00882","n":"Apex Sim Center Assen 5","st":"C","ty":"Sim Center","ind":"Leisure & entertainment","pr":95,"ttm":0,"tam":1296260,"ws":404160,"pipe":160200,"emp":495,"rev":44670000.0,"o26":"EMEA-ENT-05","p27":"EMEA-ENT-05","rr":353204,"gr":14,"ut":94}]};
+const T = D.t, A = D.a;
+const KEY = "carve-emea-ent-v1";
+const prop = Object.fromEntries(A.map(a => [a.id, a.p27]));
+let own = {...prop}, hist = [], approved = null, sort = {k:"pr", d:-1}, view = "overview";
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.own) { own = {...own, ...s.own}; approved = s.approved || null; } } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({own, approved})); } catch(e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const money = v => v >= 1e6 ? "$" + (v/1e6).toFixed(v >= 1e7 ? 0 : 1) + "M" : v >= 1e3 ? "$" + Math.round(v/1e3) + "K" : "$" + Math.round(v);
+const tById = Object.fromEntries(T.map(t => [t.id, t]));
+const short = id => id.replace("EMEA-ENT-", "ENT-");
+const tName = id => tById[id] ? tById[id].rep : id;
+const colors = {"Riding Academy":"#2f6f9f","Riding School":"#4f8a5b","Dealership":"#8a5a2b","Race Team":"#a33b3b","Sim Center":"#6a4f9a","Manufacturer":"#3d5a6b"};
+const initials = n => n.split(" ").filter(w => /^[A-Z]/.test(w)).slice(0,2).map(w => w[0]).join("");
+const changed = () => A.filter(a => own[a.id] !== prop[a.id]);
+const avg = (xs, f) => xs.length ? xs.reduce((s,x) => s + f(x), 0) / xs.length : 0;
+
+function stats(id){
+  const xs = A.filter(a => own[a.id] === id);
+  return { id, n: xs.length, c: xs.filter(a => a.st === "C").length, p: xs.filter(a => a.st === "P").length,
+    pr: avg(xs, a => a.pr), pipe: avg(xs, a => a.pipe), ttm: avg(xs, a => a.ttm), rr: xs.reduce((t,a) => t + a.rr, 0),
+    mv: xs.filter(a => a.st === "C" && a.o26 !== id).length, xs };
+}
+const num = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+const M = [["c","Customers",num],["p","Prospects",num],["n","Total accounts",num],["pr","Avg propensity",v=>Math.round(v)],["pipe","Avg FTM open pipe",money],["ttm","Avg TTM ACV",money],["rr","Consumption run-rate",money],["mv","Customers changing owner",num]];
+
+function renderTabs(){
+  const n = changed().length;
+  const items = [["overview","Team overview"], ...T.map(t => [short(t.id).toLowerCase(), t.rep]), ["changes","Changes"]];
+  $("tabs").innerHTML = items.map(([h,l]) => `<a href="#${h}" ${view===h?'aria-current="page"':''}>${esc(l)}${h==="changes"&&n?` <span class="n">${n}</span>`:""}</a>`).join("");
+}
+function renderSummary(){
+  const S = T.map(t => stats(t.id)), team = {};
+  M.forEach(([k]) => team[k] = avg(S, s => s[k]));
+  const cell = (s,k,f) => { const b = team[k], d = b ? (s[k]-b)/b : 0, cls = k==="mv" ? "" : d > .15 ? "hi" : d < -.15 ? "lo" : "";
+    return `<td class="${cls}" title="${b?Math.round(d*100)+'% vs team average':''}">${f(s[k])}</td>`; };
+  $("sum").innerHTML = `<thead><tr><th>Territory</th>${M.map(m=>`<th>${m[1]}</th>`).join("")}</tr></thead><tbody>
+    <tr class="avg"><td>Team average</td>${M.map(([k,,f])=>`<td>${f(team[k])}</td>`).join("")}</tr>
+    ${S.map(s => { const t = tById[s.id]; return `<tr><td><a href="#${short(s.id).toLowerCase()}" style="color:inherit"><span class="who"><b>${esc(t.rep)}</b><small>${short(s.id)} · ${t.kind==="AE"?"started "+esc(t.start):esc(t.kind)+", ramp "+Math.round(t.ramp*100)+"% of FY2027"}</small></span></a></td>${M.map(([k,,f]) => cell(s,k,f)).join("")}</tr>`; }).join("")}</tbody>`;
+  return team;
+}
+function renderDeep(team){
+  const id = T.find(t => short(t.id).toLowerCase() === view)?.id, el = $("deep");
+  if (!id){ el.hidden = true; return; }
+  const t = tById[id], s = stats(id); el.hidden = false;
+  const cmp = [["c","Customers",num],["p","Prospects",num],["pr","Avg propensity",v=>Math.round(v)],["pipe","Avg FTM open pipe",money],["ttm","Avg TTM ACV",money],["rr","Consumption run-rate",money],["mv","Customers changing owner",num]];
+  const types = Object.keys(colors).map(ty => [ty, s.xs.filter(a => a.ty === ty).length]).filter(x => x[1]);
+  const mx = Math.max(1, ...types.map(x => x[1]));
+  el.innerHTML = `<div class="card deephead"><div><h2>${esc(t.rep)}</h2><p class="muted">${esc(t.id)} · ${t.kind==="AE"?"Existing AE, started "+esc(t.start)+(t.ramp<1?" · "+Math.round(t.ramp*100)+"% ramped for FY2027":" · fully ramped"):esc(t.kind)+" starting "+esc(t.start)+" · "+Math.round(t.ramp*100)+"% of a ramped year"}${t.note?" · "+esc(t.note):""}</p></div>
+    <p class="muted">${s.n} accounts · ${money(s.xs.reduce((x,a)=>x+a.ws,0))} whitespace · ${money(s.xs.reduce((x,a)=>x+a.pipe,0))} open pipe</p></div>
+    <div class="cmp">${cmp.map(([k,l,f]) => { const b = team[k] || 0, top = Math.max(s[k], b) * 1.25 || 1;
+      return `<div class="card m"><small>${l}</small><span class="v">${f(s[k])}</span><span class="bar"><i style="width:${s[k]/top*100}%"></i><b style="left:${b/top*100}%"></b></span><small>Team average ${f(b)}</small></div>`; }).join("")}</div>
+    <div class="card mix"><h3 style="font-size:20px">Account mix by vertical</h3>${types.map(([ty,n]) => `<div class="r"><span>${esc(ty)}</span><span class="track"><i style="width:${n/mx*100}%"></i></span><span>${n}</span></div>`).join("")}</div>`;
+}
+function ownerOptions(sel){ return T.map(t => `<option value="${t.id}" ${t.id===sel?"selected":""}>${esc(t.rep)} (${short(t.id)})</option>`).join(""); }
+const COLS = [["n","Account","l"],["id","Account ID","l"],["st","Status","l"],["pr","Propensity"],["ttm","TTM ACV"],["tam","TAM"],["ws","Whitespace"],["pipe","FTM open pipe"],["rr","Consumption run-rate"],["emp","Employees"],["rev","Annual revenue"],["ind","Industry","l"],["ty","Vertical","l"],["o26","FY2026 owner","l"],["own","Proposed FY2027 owner","l"]];
+function renderAccounts(){
+  const deepId = T.find(t => short(t.id).toLowerCase() === view)?.id;
+  const q = $("q").value.trim().toLowerCase(), fo = deepId || $("fOwner").value, fs = $("fStatus").value, fc = $("fChg").checked;
+  $("fOwner").disabled = !!deepId;
+  let xs = A.filter(a => (!fo || own[a.id]===fo) && (!fs || a.st===fs) && (!fc || own[a.id]!==prop[a.id]) && (!q || a.n.toLowerCase().includes(q)));
+  const key = a => sort.k==="own" ? tName(own[a.id]) : sort.k==="o26" ? (D.o26[a.o26]||"") : a[sort.k];
+  xs.sort((x,y) => { const a = key(x), b = key(y); return (typeof a === "number" ? a - b : String(a).localeCompare(String(b))) * sort.d; });
+  $("accTitle").textContent = deepId ? tName(deepId) + "'s accounts" : "Account pool";
+  $("accCount").textContent = xs.length + " of " + A.length + " accounts";
+  $("acc").innerHTML = `<thead><tr>${COLS.map(([k,l,c]) => `<th class="${c||""}" data-k="${k}" ${sort.k===k?`aria-sort="${sort.d>0?"ascending":"descending"}"`:""} tabindex="0">${l}</th>`).join("")}</tr></thead><tbody>${xs.map(a => `<tr class="${own[a.id]!==prop[a.id]?"chg":""}">
+    <td class="l"><span class="nm"><span class="logo" style="background:${colors[a.ty]}" aria-hidden="true">${esc(initials(a.n))}</span><div><b>${esc(a.n)}</b></div></span></td>
+    <td class="l muted">${esc(a.id)}</td><td class="l">${a.st==="C"?"Customer":"Prospect"}</td>
+    <td><span class="pr">${a.pr}<i><b style="width:${a.pr}%"></b></i></span></td>
+    <td>${a.ttm?money(a.ttm):"–"}</td><td>${money(a.tam)}</td><td>${money(a.ws)}</td><td>${a.pipe?money(a.pipe):"–"}</td>
+    <td>${a.rr?`${money(a.rr)}<br><small class="muted">${a.gr>=0?"+":""}${a.gr}% YoY · ${a.ut}% of commit</small>`:"–"}</td>
+    <td>${a.emp.toLocaleString("en-US")}</td><td>${money(a.rev)}</td><td class="l">${esc(a.ind)}</td><td class="l">${esc(a.ty)}</td>
+    <td class="l">${esc(D.o26[a.o26]||"")} <span class="muted">(${short(a.o26)})</span></td>
+    <td class="l"><select data-id="${a.id}" ${approved?"disabled":""} aria-label="Proposed FY2027 owner for ${esc(a.n)}">${ownerOptions(own[a.id])}</select>${own[a.id]!==prop[a.id]?`<br><small class="muted">Proposal: ${esc(tName(prop[a.id]))}</small>`:""}</td></tr>`).join("")}</tbody>`;
+}
+function renderChanges(){
+  const cs = changed();
+  $("chgSum").textContent = cs.length ? cs.length + " account" + (cs.length>1?"s":"") + " moved by the team leader" : "";
+  $("chgList").innerHTML = cs.length ? cs.map(a => `<div class="row"><span><b>${esc(a.n)}</b> <span class="muted">${a.st==="C"?"Customer":"Prospect"} · ${money(a.pipe)} open pipe · propensity ${a.pr}</span></span><span>${esc(tName(prop[a.id]))} → <b>${esc(tName(own[a.id]))}</b></span><button class="btn" type="button" data-rev="${a.id}" ${approved?"disabled":""}>Revert</button></div>`).join("")
+    : `<p class="empty muted">No changes yet. Reassign accounts on the overview or a territory tab, and each move shows up here.</p>`;
+}
+function renderStatus(){
+  const n = changed().length, st = $("status");
+  if (approved) { st.className = "status done"; st.textContent = "Locked"; }
+  else if (n) { st.className = "status dirty"; st.textContent = n + " change" + (n>1?"s":"") + " from proposal"; }
+  else { st.className = "status"; st.textContent = "Ops proposal, no changes"; }
+  $("undo").disabled = !!approved || !hist.length; $("reset").disabled = !!approved || !n;
+  $("approve").hidden = !!approved; $("reopen").hidden = !approved; $("note").hidden = !approved;
+  if (approved) $("note").textContent = "Manager approved for CRM deployment on: " + approved;
+}
+function render(){
+  renderTabs(); const team = renderSummary(); renderDeep(team);
+  $("sumCard").hidden = view !== "overview";
+  $("chgCard").hidden = view !== "changes"; $("accCard").hidden = view === "changes";
+  if (view === "changes") renderChanges(); else renderAccounts();
+  renderStatus();
+}
+function setOwner(id, to){ if (approved || own[id] === to) return; hist.push({id, from: own[id]}); own[id] = to; save(); render(); }
+
+$("fOwner").innerHTML = `<option value="">All proposed owners</option>` + T.map(t => `<option value="${t.id}">${esc(t.rep)} (${short(t.id)})</option>`).join("");
+["q","fOwner","fStatus","fChg"].forEach(i => $(i).addEventListener("input", renderAccounts));
+$("acc").addEventListener("change", e => { const s = e.target.closest("select[data-id]"); if (s) setOwner(s.dataset.id, s.value); });
+const sortBy = th => { const k = th.dataset.k; sort = {k, d: sort.k===k ? -sort.d : (["n","id","st","ind","ty","o26","own"].includes(k) ? 1 : -1)}; renderAccounts(); };
+$("acc").addEventListener("click", e => { const th = e.target.closest("th[data-k]"); if (th) sortBy(th); });
+$("acc").addEventListener("keydown", e => { const th = e.target.closest("th[data-k]"); if (th && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); sortBy(th); } });
+$("chgList").addEventListener("click", e => { const b = e.target.closest("[data-rev]"); if (b) setOwner(b.dataset.rev, prop[b.dataset.rev]); });
+$("undo").onclick = () => { if (approved) return; const h = hist.pop(); if (h) { own[h.id] = h.from; save(); render(); } };
+$("reset").onclick = () => { changed().forEach(a => hist.push({id:a.id, from: own[a.id]})); own = {...prop}; save(); render(); };
+
+$("approve").onclick = () => { const d = new Date();
+  approved = d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}) + " at " + d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  save(); render(); $("reopen").focus(); };
+$("reopen").onclick = () => { approved = null; save(); render(); $("approve").focus(); };
+
+const route = () => { const h = location.hash.slice(1); view = ["overview","changes",...T.map(t=>short(t.id).toLowerCase())].includes(h) ? h : "overview"; render(); };
+window.addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>
