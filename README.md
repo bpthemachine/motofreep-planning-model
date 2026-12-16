@@ -3,8 +3,8 @@
 An end-to-end sales planning model for a fictional company, built on fully synthetic data: capacity, territory carve, leadership cascade, rep quotas, pipeline coverage, and a regression-based attainment forecast used as a gut check on the quotas.
 
 **Try the demos:**
-- [Team quota review](https://bpthemachine.github.io/motofreep-planning-model/): pick a team leader, move quota between reps inside a fixed team total, and watch the guardrails and the attainment forecast update.
-- [Territory carve review](https://bpthemachine.github.io/motofreep-planning-model/carve/): a frontline manager reviews the ops carve for their team, reassigns accounts between existing reps and new hires, watches the territory balance update, then approves the carve for CRM deployment.
+- [Team quota review](https://bpthemachine.github.io/motofreep-planning-model/): pick a team leader, move quota between reps inside a fixed team total, and watch the guardrails and the attainment forecast update. [Watch the 30-second walkthrough](https://bpthemachine.github.io/motofreep-planning-model/video/quota-review-demo.mp4).
+- [Territory carve review](https://bpthemachine.github.io/motofreep-planning-model/carve/): a frontline manager reviews the ops carve for their team, reassigns accounts between existing reps and new hires, watches the territory balance update, then approves the carve for CRM deployment. [Watch the 25-second walkthrough](https://bpthemachine.github.io/motofreep-planning-model/video/carve-file-demo.mp4).
 
 ## The company
 
@@ -93,6 +93,7 @@ Most FY2027 inputs sit outside the training range after the re-carve, so the quo
 | `src/s2_clustered.R` | Final regression with territory-clustered standard errors |
 | `docs/index.html` | The team quota review demo, served by GitHub Pages |
 | `docs/carve/index.html` | The territory carve review demo |
+| `docs/video/` | Walkthrough videos of both demos (MP4) |
 
 ## Running it
 
