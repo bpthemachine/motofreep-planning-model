@@ -1,4 +1,4 @@
-# MotoFreeP FY2027 Quota Model
+# MotoFreeP FY2027 Planning Model
 
 An end-to-end sales planning model for a fictional company, built on fully synthetic data: capacity, territory carve, leadership cascade, rep quotas, pipeline coverage, and a regression-based attainment forecast used as a gut check on the quotas.
 
